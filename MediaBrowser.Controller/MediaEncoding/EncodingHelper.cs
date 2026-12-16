@@ -1313,10 +1313,16 @@ namespace MediaBrowser.Controller.MediaEncoding
                 }
 
                 // Also seek the external subtitles stream.
+                // An external subtitle file's start time is the timestamp of its first cue, and
+                // ffmpeg treats an input -ss as relative to that start time unless
+                // -seek_timestamp is given. Without it the subtitle input lands one first-cue
+                // offset past the video, so burned-in subtitles are missing after a resume/seek
+                // for that long. -seek_timestamp makes the seek an absolute timestamp, which
+                // is what the -copyts output already assumes.
                 var seekSubParam = GetFastSeekCommandLineParameter(state, options, segmentContainer);
                 if (!string.IsNullOrEmpty(seekSubParam))
                 {
-                    arg.Append(' ').Append(seekSubParam);
+                    arg.Append(" -seek_timestamp 1 ").Append(seekSubParam);
                 }
 
                 if (isGraphicalBurnIn && !string.IsNullOrEmpty(canvasArgs))
