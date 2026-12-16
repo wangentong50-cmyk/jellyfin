@@ -204,6 +204,46 @@ public class EncodingHelperTests
         }
     }
 
+    [Fact]
+    public void GetInputArgument_ExternalSubtitleWithSeek_SeeksByAbsoluteTimestamp()
+    {
+        // The external subtitle file's start time is its first cue, so a plain input -ss
+        // lands one first-cue offset past the video and burned-in subtitles go missing
+        // after a resume/seek (issue #18938). The subtitle seek must be absolute.
+        var sub = new MediaStream
+        {
+            Index = 2,
+            Type = MediaStreamType.Subtitle,
+            Codec = "pgssub",
+            IsExternal = true,
+            SupportsExternalStream = true,
+            Path = "/media/movie.cht.sup"
+        };
+        var state = BuildState(sub, SubtitleDeliveryMethod.Encode);
+        state.BaseRequest.StartTimeTicks = TimeSpan.FromSeconds(489.489).Ticks;
+        var inputArgs = CreateHelper().GetInputArgument(state, new EncodingOptions(), null);
+
+        Assert.Contains("-seek_timestamp 1 -ss", inputArgs, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GetInputArgument_ExternalSubtitleWithoutSeek_NoSeekTimestamp()
+    {
+        var sub = new MediaStream
+        {
+            Index = 2,
+            Type = MediaStreamType.Subtitle,
+            Codec = "pgssub",
+            IsExternal = true,
+            SupportsExternalStream = true,
+            Path = "/media/movie.cht.sup"
+        };
+        var state = BuildState(sub, SubtitleDeliveryMethod.Encode);
+        var inputArgs = CreateHelper().GetInputArgument(state, new EncodingOptions(), null);
+
+        Assert.DoesNotContain("-seek_timestamp", inputArgs, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("aac", 44100, 44100)] // non-opus: requested rate must be preserved (issue #17026)
     [InlineData("aac", 48000, 48000)]
