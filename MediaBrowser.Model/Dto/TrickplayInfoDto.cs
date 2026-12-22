@@ -1,17 +1,26 @@
 using System;
+using System.Text.Json.Serialization;
 using Jellyfin.Database.Implementations.Entities;
 
 namespace MediaBrowser.Model.Dto;
 
 /// <summary>
-/// The trickplay api model.
+/// The trick play API model.
 /// </summary>
 public record TrickplayInfoDto
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="TrickplayInfoDto"/> class.
     /// </summary>
-    /// <param name="info">The trickplay info.</param>
+    [JsonConstructor]
+    public TrickplayInfoDto()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TrickplayInfoDto"/> class.
+    /// </summary>
+    /// <param name="info">The trick play info.</param>
     public TrickplayInfoDto(TrickplayInfo info)
     {
         ArgumentNullException.ThrowIfNull(info);
@@ -51,7 +60,7 @@ public record TrickplayInfoDto
     public int ThumbnailCount { get; init; }
 
     /// <summary>
-    /// Gets the interval in milliseconds between each trickplay thumbnail.
+    /// Gets the interval in milliseconds between each trick play thumbnail.
     /// </summary>
     public int Interval { get; init; }
 
